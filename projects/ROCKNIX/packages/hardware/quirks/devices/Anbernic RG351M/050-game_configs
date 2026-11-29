@@ -13,11 +13,18 @@ if [ ! -d "/storage/.config/gzdoom/" ]; then
 fi
 
 #Map ppsspp controls
-if  grep RG351M -q "/stprage/.config/ppsspp/PSP/SYSTEM/controls.ini"
+# rg351m-lean: the old check read "/stprage/...", so it never matched and the
+# user's PPSSPP mappings were overwritten on every boot. The generic RK3326
+# controls.ini is copied in on first boot before quirks run, and PPSSPP
+# rewrites the file (dropping any marker comment), so neither "file exists"
+# nor a comment marker works. Apply the RG351M mapping once and remember that
+# with a separate marker file. Delete the marker to re-apply the defaults.
+PPSSPP_SYSTEM="/storage/.config/ppsspp/PSP/SYSTEM"
+PPSSPP_MARKER="/storage/.config/ppsspp/.rg351m-controls-applied"
+if [ ! -e "${PPSSPP_MARKER}" ]
 then
-  exit 1
-else
-cat <<EOF >/storage/.config/ppsspp/PSP/SYSTEM/controls.ini
+mkdir -p "${PPSSPP_SYSTEM}"
+cat <<EOF >"${PPSSPP_SYSTEM}/controls.ini"
 #RG351M
 [ControlMapping]
 Up = 10-19
@@ -45,4 +52,5 @@ RightAn.Down = 10-4006
 RightAn.Left = 10-4005
 RightAn.Right = 10-4004
 EOF
+touch "${PPSSPP_MARKER}"
 fi

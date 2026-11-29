@@ -80,10 +80,41 @@
     ZRAM_COMPRESSION_ALGO="lz4"
 
   # ZRAM Size
-    ZRAM_SWAP_SIZE="0"
+  # rg351m-lean: RK3326 devices have 1GB RAM and shipped with no swap at all,
+  # so heavier cores (N64, PSP, DS) and EmulationStation with large libraries
+  # could hit OOM or thrash. lz4 zram at 50% of RAM is cheap on the A35 cores
+  # and keeps swap off the SD card. Users can override in
+  # /storage/.config/swap.conf (ZRAM_SIZE=0 to disable).
+    ZRAM_SWAP_SIZE="50%"
 
   # Disk Swap
     SWAP_FILE_SIZE="0"
 
   # Transparent Huge Pages compaction
     THP_DEFRAG="defer"
+
+################################################################################
+# rg351m-lean overrides
+#
+# Everything below trims the RK3326 image for a single-purpose 1GB handheld
+# (Anbernic RG351M). Each line is an upstream on/off switch, so removing a
+# line restores stock ROCKNIX behaviour for that feature.
+################################################################################
+
+  # mDNS/zeroconf daemon runs at every boot; not needed to reach the device
+  # (use its IP for SSH/Samba).
+    AVAHI_DAEMON="no"
+
+  # Mounting NFS shares from the handheld; also drops NFS from the kernel.
+    NFS_SUPPORT="no"
+
+  # VPN and extra network servers. Samba + SFTP stay for copying ROMs.
+    ZEROTIER_SUPPORT="no"
+    WIREGUARD_SUPPORT="no"
+    SIMPLE_HTTP_SERVER="no"
+
+  # Debug userland (gdb, strace, ...) and a second process viewer (htop stays).
+  # (The distro options already defaulted this to "yes" before this file is
+  # read, so it must be set outright. Delete this line for a debug build.)
+    DEBUG_PACKAGES="no"
+    BTOP_TOOL="no"
