@@ -41,6 +41,9 @@ case "${DEVICE}" in
     [ "${ENABLE_32BIT}" == "true" ] && EMUS_32BIT="box86 desmume-lr gpsp-lr pcsx_rearmed-lr yabadabadoo-lr"
     PKG_DEPENDS_TARGET+=" common-shaders glsl-shaders"
     PKG_EMUS+=" drastic-sa mednafen"
+    if [ "${DEVICE}" = "RK3326" ]; then
+      PKG_EMUS="${PKG_EMUS/duckstation-sa /}"
+    fi
     LIBRETRO_CORES+=" uae4arm-lr"
     ;;
   RK3399)
@@ -1178,7 +1181,9 @@ makeinstall_target() {
       add_emu_core psx retroarch beetle_psx false
       add_emu_core psx mednafen psx false
   esac
-  add_emu_core psx duckstation duckstation-sa false
+  if [ "${DEVICE}" != "RK3326" ]; then
+    add_emu_core psx duckstation duckstation-sa false
+  fi
   add_emu_core psx retroarch swanstation false
   add_es_system psx
 
